@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sổ Phiên · Thanh khoản trong phiên</title>
+<style>
+:root{color-scheme:light;font:16px/1.5 "Inter","Segoe UI",Arial,sans-serif;color:#18243a;background:#f3f5fa;--ink:#221a51;--purple:#6049d6;--line:#dce1ed;--mute:#59667a}*{box-sizing:border-box}body{margin:0}header{background:#211c42;color:white}header>div,main{max-width:1150px;margin:auto;padding:17px clamp(16px,3vw,38px)}header>div{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header strong{font-size:23px;letter-spacing:-1px}header small{color:#d4d0ec}main{padding-top:28px;padding-bottom:50px}h1{font-size:clamp(30px,4vw,48px);line-height:1.1;letter-spacing:-1.5px;margin:8px 0 12px;color:var(--ink)}h2{font-size:20px;margin:0 0 9px}p{margin:5px 0 10px}small,.muted{color:var(--mute)}label{color:var(--mute);font-size:14px;display:grid;gap:3px}select,button,.action{font:inherit;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:white;text-decoration:none}button,.action{cursor:pointer}.primary{color:white;background:var(--purple);border-color:var(--purple)}.tools,.filters,.statusline{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.tools{justify-content:space-between;margin:22px 0}.statusline{font-size:15px}.statusline b{background:#ede9ff;padding:5px 12px;border-radius:20px;color:#4830a4}.metrics,.charts{display:grid;gap:14px;margin:16px 0}.metrics{grid-template-columns:repeat(3,1fr)}.charts{grid-template-columns:1.4fr 1fr}.card,details{background:white;border:1px solid var(--line);border-radius:14px;padding:19px;min-width:0}.metric{font-size:clamp(24px,3vw,36px);font-weight:690;font-variant-numeric:tabular-nums;color:var(--ink)}.metric small{font-size:15px;font-weight:500}.chart{width:100%;height:200px}.blank{display:grid;place-items:center;min-height:168px;text-align:center;color:var(--mute);background:#f7f8fc;border-radius:8px}.barrow{display:grid;grid-template-columns:47px 1fr;gap:6px;margin:8px 0}.track{display:flex;align-items:center;gap:7px;font-size:14px;min-height:24px}.bar{height:10px;border-radius:3px;background:#6655c9}.sell{background:#177b76}summary{cursor:pointer;font-weight:650}details{margin-top:12px}.log{padding-left:20px}.log li{margin:4px 0}svg text{font:11px "Segoe UI",sans-serif;fill:#4b576d}.info{margin:10px 0;overflow-wrap:anywhere}button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #f29e00}#setup{margin-top:15px}hr{border:0;border-top:1px solid var(--line);margin:14px 0}a{color:#4a36a4}button:disabled{opacity:.5;cursor:default}@media(max-width:730px){.charts{grid-template-columns:1fr}.metrics{grid-template-columns:1fr 1fr}.card{padding:14px}.tools{align-items:flex-start}}@media(max-width:460px){.metrics{grid-template-columns:1fr}.metric{font-size:29px}.metrics .card{display:flex;justify-content:space-between;align-items:center}.statusline{align-items:flex-start;flex-direction:column}.filters{gap:6px}}
+</style></head>
+<body><header><div><strong>Sổ Phiên</strong><small>SSI FastConnect V3 &nbsp; / &nbsp; HOSE · UTC+7</small></div></header>
+<main><h1>Thanh khoản trong phiên</h1><p class="muted">Bảng sổ lệnh cho nhà đầu tư cá nhân theo dõi chênh giá và lượng chờ mua, chờ bán.</p>
+<div class="statusline"><b id="status" role="status">Đang mở dữ liệu…</b><span id="received"></span></div>
+<section id="setup" hidden class="card"><h2>Thu trực tiếp trên máy của bạn</h2><p>Chạy bộ thu trong VS Code rồi mở bảng trực tiếp. Để trình diễn trên web, mở bản phiên JSON đã xuất từ bộ thu.</p>
+<div class="filters"><a class="action primary" href="http://127.0.0.1:8765/" target="_blank" rel="noopener">Mở bộ thu trên máy</a><a class="action" href="/cai-realtime.html">Chép mã vào VS Code</a></div></section>
+<div class="tools"><div class="filters"><label>Mã cổ phiếu<select id="symbol"><option>SSI</option></select></label><label>Ngày giao dịch<select id="day"></select></label><label>Ảnh sổ cuối phút<select id="minute"><option value="">Mới nhất</option></select></label></div>
+<div class="filters"><button id="json" hidden>Lưu bản phiên JSON</button><a class="action" id="csv" hidden>Xuất bản tin CSV</a><button id="openfile">Mở bản phiên JSON</button><input id="file" type="file" accept=".json,application/json" hidden><button id="reset" hidden>Trở về bộ thu</button></div></div>
+<div class="metrics"><section class="card"><div>Chênh giá mua–bán</div><div class="metric"><span id="spread">—</span> <small>bps</small></div></section><section class="card"><div>Độ sâu 3 mức mỗi phía</div><div class="metric"><span id="depth">—</span> <small>CP</small></div></section><section class="card"><div>Mất cân bằng sổ lệnh</div><div class="metric" id="imbalance">—</div></section></div>
+<p class="info" id="quality"></p><p class="info muted" id="sample"></p>
+<div class="charts"><section class="card"><h2>Chênh giá theo giờ nhận</h2><p class="muted">Spread cuối mỗi phút có dữ liệu · bps</p><div id="line"></div></section>
+<section class="card"><h2>Độ sâu theo mức giá</h2><p class="muted">Khối lượng chờ mua và chờ bán · cổ phiếu</p><div id="bars"></div></section></div>
+<section class="card"><h2>Nhận xét tại thời điểm chọn</h2><p id="insight"></p><small>Chỉ phản ánh lệnh chờ đang hiển thị. Quy tắc đánh dấu khi spread cao hơn phân vị 75% và độ sâu thấp hơn phân vị 25% so với cùng mã, cùng phút của tối đa 10 ngày đã thu trước đó. Cần ít nhất 5 ngày so sánh đủ dữ liệu.</small></section>
+<details open><summary>Nhật ký thu trong ngày</summary><p id="runs" class="muted"></p><ol class="log" id="logs"></ol></details>
+<details><summary>Cách tính và cách đọc dữ liệu</summary><p>Spread = 10.000 × (giá bán tốt nhất − giá mua tốt nhất) / giá giữa hai mức. Một bps bằng 0,01%. Độ sâu = B + A, trong đó B và A là tổng khối lượng ở ba mức giá đầu từng phía. Mất cân bằng = (B − A) / (B + A).</p><p>Thiếu ba mức ở một phía thì hai chỉ báo khối lượng hiện dấu gạch. Thiếu giá dương hoặc giá chéo thì spread hiện dấu gạch. Sổ đặt giá ATO/ATC có thể thiếu mức định giá. Giá trên biểu đồ theo đơn vị SSI gửi. Chương trình giữ nguyên dữ liệu nhận trong SQLite và CSV, ghi cờ cho bản lặp, đến muộn hoặc bất thường. Đồ thị dùng ảnh hợp lệ cuối phút theo giờ máy nhận.</p></details>
+</main><script>
+const $=id=>document.getElementById(id);
+const local=["localhost","127.0.0.1"].includes(location.hostname)&&location.pathname==="/";
+let current=null, saved=false, serial=0, busy=false, followDay=true;
+const number=(v,n=2)=>Number.isFinite(v)?v.toLocaleString("vi-VN",{maximumFractionDigits:n}):"—";
+const clock=x=>typeof x==="string"?x.slice(11,19):"—";
+const el=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e};
+function options(id,items,value){const node=$(id), before=Array.from(node.options,o=>o.value);
+ if(JSON.stringify(before)!==JSON.stringify(items.map(i=>i[0]))){node.replaceChildren(...items.map(([v,t])=>new Option(t,v)))}node.value=value;}
+function blank(id,s){$(id).replaceChildren(el("div",s,"blank"))}
+const mins=m=>Number(m.slice(0,2))*60+Number(m.slice(3,5));
+function chart(series){const good=series.filter(r=>Number.isFinite(r.spread));if(!good.length){blank("line","Chưa có spread hợp lệ trong khoảng này.");return}
+ const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("viewBox","0 0 530 190");svg.setAttribute("class","chart");svg.setAttribute("role","img");svg.setAttribute("aria-label","Spread theo phút");
+ const draw=(tag,attrs,txt)=>{const n=document.createElementNS(svg.namespaceURI,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));if(txt!=null)n.textContent=txt;svg.append(n);return n};
+ const lo=mins(series[0].minute),hi=mins(series.at(-1).minute),top=Math.max(1,...good.map(r=>r.spread));
+ const x=r=>46+(mins(r.minute)-lo)/Math.max(1,hi-lo)*464,y=r=>154-r.spread/top*132;
+ for(const t of [0,.5,1]){const p=154-132*t;draw("line",{x1:46,x2:512,y1:p,y2:p,stroke:"#e4e6f0"});draw("text",{x:3,y:p+4},number(top*t,1))}
+ draw("text",{x:46,y:180},series[0].minute);if(hi>lo)draw("text",{x:512,y:180,"text-anchor":"end"},series.at(-1).minute);
+ let prev=null;for(const r of series){if(!Number.isFinite(r.spread)){prev=null;continue}
+ if(prev&&mins(r.minute)===mins(prev.minute)+1)draw("line",{x1:x(prev),y1:y(prev),x2:x(r),y2:y(r),stroke:"#6049d6","stroke-width":2});
+ draw("circle",{cx:x(r),cy:y(r),r:2.4,fill:"#6049d6"});prev=r} $("line").replaceChildren(svg)}
+function book(r){if(!r){blank("bars","Chưa ghi được sổ lệnh.");return}const rows=[];
+ for(const [name,side] of [["Mua",r.bids],["Bán",r.asks]])side.forEach(([price,qty],i)=>rows.push({name,i,price,qty}));
+ const max=Math.max(1,...rows.map(x=>x.qty));$("bars").replaceChildren(...rows.map(x=>{const row=el("div",null,"barrow"),track=el("div",null,"track"),bar=el("i",null,"bar"+(x.name==="Bán"?" sell":""));bar.style.width=(44*x.qty/max)+"%";track.append(bar,el("span",number(x.qty,0)+" CP · "+number(x.price,3)));row.append(el("small",x.name+" "+(x.i+1)),track);return row}))}
+function render(d){current=d;const history=saved||d.day!==d.today;const activeMinute=$("minute").value;
+ options("symbol",d.symbols.map(s=>[s,s]),d.symbol);options("day",[...new Set([d.today,d.day,...d.days])].sort().reverse().map(s=>[s,s]),d.day);
+ const choices=[["","Mới nhất"],...d.series.map(r=>[r.minute,r.minute])];options("minute",choices,choices.some(c=>c[0]===activeMinute)?activeMinute:"");
+ const index=$("minute").value?d.series.findIndex(r=>r.minute===$("minute").value):d.series.length-1;
+ const r=d.series[index];$("status").textContent=saved?"Xem lại bản phiên đã lưu":history?"Xem lại ngày "+d.day+" · "+d.status:d.status;
+ $("received").textContent=d.last?"Bản tin cuối của "+d.symbol+" · máy nhận "+clock(d.last.received_at)+" (UTC+7)":"Chưa nhận bản tin cho mã và ngày này";
+ if(!saved&&!history&&d.status==="Đang nhận sổ lệnh SSI"&&d.last){const age=Math.floor((Date.now()-Date.parse(d.last.received_at))/1000);if(age>=60)$("received").textContent+=" · "+Math.floor(age/60)+" phút chưa có cập nhật cho mã này";}
+ $("spread").textContent=number(r?.spread);$("depth").textContent=number(r?.depth,0);$("imbalance").textContent=number(r?.imbalance,3);
+ $("quality").textContent=r?"Giờ SSI "+(r.source_time||"không có")+" · Máy nhận "+r.received_at.slice(11,23)+(r.quality?" · "+r.quality:""):"Chưa có ảnh sổ đủ điều kiện hiển thị.";
+ $("sample").textContent=number(d.count,0)+" bản tin đã lưu · "+number(d.used,0)+" bản tin dùng cho phân tích · "+d.observed+" ngày đã có mẫu của "+d.symbol;
+ if(d.last?.quality)$("sample").textContent+=" · Bản vừa nhận: "+d.last.quality;
+ $("insight").textContent=r&&Number.isFinite(r.imbalance)?(r.imbalance>0?"Lượng chờ mua lớn hơn lượng chờ bán":r.imbalance<0?"Lượng chờ bán lớn hơn lượng chờ mua":"Lượng chờ mua bằng lượng chờ bán")+" trong 3 mức đầu của "+d.symbol+" lúc "+r.minute+".":"Chưa đủ dữ liệu hai phía để so sánh khối lượng.";
+ if(r){const n=r.comparison_n||0;let note="Chưa đủ mẫu so sánh ("+n+"/5 ngày).";
+ if(n>=5&&Number.isFinite(r.spread)&&Number.isFinite(r.depth)){
+ const alert=r.spread>r.spread_p75&&r.depth<r.depth_p25;
+ note=(alert?"Cảnh báo thanh khoản: spread rộng và độ sâu thấp.":"Chưa kích hoạt cảnh báo.")+" Mốc của "+n+" ngày trước: spread P75 = "+number(r.spread_p75)+" bps, độ sâu P25 = "+number(r.depth_p25,0)+" CP.";
+ }else if(n>=5)note="Ảnh sổ đang thiếu đầu vào để đánh giá cảnh báo.";
+ $("insight").textContent+=" "+note;}
+ chart(d.series.slice(0,index+1));book(r);$("runs").textContent=d.runs.map(v=>v.part+" · "+clock(v.opened)+" – "+(v.closed?clock(v.closed)+" · "+v.reason:"đang mở")).join(" | ")||"Chưa mở bộ thu trong ngày này.";
+ $("logs").replaceChildren(...d.logs.map(x=>el("li",clock(x.at)+" · "+x.note)));
+ $("csv").hidden=$("json").hidden=saved||!local||!d.count;$("csv").href="/export.csv?"+new URLSearchParams({day:d.day,symbol:d.symbol});
+ $("day").disabled=$("symbol").disabled=saved;$("reset").hidden=!saved||!local;}
+async function load(){if(!local||saved)return;const seq=++serial;busy=true;
+ try{const url="/api/session?"+new URLSearchParams({symbol:$("symbol").value,day:followDay?"":$("day").value});
+ const res=await fetch(url,{cache:"no-store"});if(!res.ok)throw Error();const d=await res.json();if(seq===serial&&!saved)render(d)}
+ catch{if(seq===serial)$("status").textContent="Mất liên lạc với bộ thu · kiểm tra terminal"}finally{if(seq===serial)busy=false}}
+$("minute").onchange=()=>{if(current)render(current)};for(const id of ["day","symbol"])$(id).onchange=()=>{if(id==="day")followDay=$("day").value===current?.today;$("minute").value="";load()};
+$("json").onclick=()=>{if(!current)return;const url=URL.createObjectURL(new Blob([JSON.stringify(current)],{type:"application/json"}));const a=el("a");a.href=url;a.download=current.symbol+"-"+current.day+"-phien.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+$("openfile").onclick=()=>$("file").click();$("file").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+ try{if(f.size>8000000)throw Error();const d=JSON.parse(await f.text());
+ if(d.version!==1||d.source!=="SSI FastConnect V3 · quote"||typeof d.symbol!=="string"||typeof d.day!=="string"||!Array.isArray(d.series)||d.series.length>1440||!Array.isArray(d.logs)||!Array.isArray(d.runs)||!Array.isArray(d.symbols)||!Array.isArray(d.days)||!d.series.every(r=>typeof r.minute==="string"&&typeof r.received_at==="string"&&Array.isArray(r.bids)&&Array.isArray(r.asks)&&[...r.bids,...r.asks].every(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite))))throw Error();
+ saved=true;++serial;busy=false;$("minute").value="";render(d)}catch{$("status").textContent="Tệp không đúng định dạng bản phiên của Sổ Phiên."}};
+$("reset").onclick=()=>{saved=false;$("minute").value="";load()};
+if(local){load();setInterval(()=>{if(!busy&&!saved)load()},2500)}else{$("setup").hidden=false;$("status").textContent="Chế độ xem lại trên web";$("quality").textContent="Chọn Mở bản phiên JSON để xem dữ liệu đã thu.";blank("line","Chưa mở bản phiên.");blank("bars","Chưa mở bản phiên.")}
+</script></body></html>

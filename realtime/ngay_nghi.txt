@@ -1,0 +1,17 @@
+# Mỗi dòng một ngày HOSE thông báo nghỉ, dạng YYYY-MM-DD.
+# Cập nhật khi sàn công bố lịch. Thứ Bảy và Chủ nhật đã được bỏ qua.
+# HOSE 2026 · thông báo 2294/TB-SGDHCM và các thông báo bổ sung.
+2026-01-01
+2026-01-02
+2026-02-16
+2026-02-17
+2026-02-18
+2026-02-19
+2026-02-20
+2026-04-27
+2026-04-30
+2026-05-01
+2026-08-31
+2026-09-01
+2026-09-02
+2026-11-24

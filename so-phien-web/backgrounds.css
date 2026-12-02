@@ -1,0 +1,88 @@
+/* ==========================================================================
+   Sổ Phiên · Các kiểu nền (thuộc template). Chọn bằng <html data-bg="...">.
+   Hình nền là SVG tự tạo trong thư mục nen/ (dùng làm mask nên đổi màu theo theme)
+   và ảnh saigon.webp có sẵn trong dự án.
+   ========================================================================== */
+body{background:var(--bg)}
+body::before,body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1}
+:root{--bg-o:1}
+[data-theme="light"]{--bg-o:.75}
+
+/* 1. Lưới kỹ thuật (mặc định) */
+[data-bg="luoi"] body::before{
+  background:radial-gradient(1200px 500px at 85% -10%,color-mix(in srgb,var(--accent) 12%,transparent),transparent 60%),
+    linear-gradient(var(--grid) 1px,transparent 1px) 0 0/100% 32px,
+    linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/32px 100%}
+
+/* 2. Cực quang */
+[data-bg="cuc-quang"] body::before{
+  opacity:var(--bg-o);filter:blur(30px) saturate(1.4);inset:-10%;
+  background:radial-gradient(40% 35% at 15% 10%,color-mix(in srgb,var(--accent) 55%,transparent),transparent 70%),
+    radial-gradient(35% 40% at 85% 5%,rgba(139,92,246,.5),transparent 70%),
+    radial-gradient(45% 35% at 70% 95%,color-mix(in srgb,var(--up) 38%,transparent),transparent 70%),
+    radial-gradient(30% 30% at 10% 90%,rgba(236,72,153,.28),transparent 70%);
+  animation:drift 24s ease-in-out infinite alternate}
+[data-bg="cuc-quang"] body::after{background:radial-gradient(transparent 40%,color-mix(in srgb,var(--bg) 70%,transparent) 130%)}
+@keyframes drift{to{transform:translate3d(-3%,2%,0) scale(1.06)}}
+
+/* 3. Dòng chảy */
+[data-bg="dong-chay"] body::before{
+  background:linear-gradient(115deg,var(--accent),rgba(139,92,246,.9) 55%,var(--up));
+  -webkit-mask:url(nen/dong-chay.svg) center/cover no-repeat;mask:url(nen/dong-chay.svg) center/cover no-repeat;
+  opacity:calc(.42*var(--bg-o))}
+[data-bg="dong-chay"] body::after{background:radial-gradient(130% 90% at 50% 10%,transparent 45%,color-mix(in srgb,var(--bg) 80%,transparent) 100%)}
+
+/* 4. Độ sâu sổ lệnh */
+[data-bg="do-sau"] body::before{
+  background:linear-gradient(90deg,var(--up),var(--accent) 50%,var(--down));
+  -webkit-mask:url(nen/do-sau.svg) bottom/cover no-repeat;mask:url(nen/do-sau.svg) bottom/cover no-repeat;
+  opacity:calc(.55*var(--bg-o))}
+[data-bg="do-sau"] body::after{background:radial-gradient(900px 420px at 80% -5%,color-mix(in srgb,var(--accent) 10%,transparent),transparent 70%)}
+
+/* 5. Dải nến */
+[data-bg="nen-nen"] body::before{
+  top:auto;height:46vh;
+  background:linear-gradient(90deg,var(--up),var(--accent) 45%,var(--down));
+  -webkit-mask:url(nen/nen-nen.svg) bottom/100% 100% no-repeat,linear-gradient(transparent,#000 70%);
+  -webkit-mask-composite:source-in;mask:url(nen/nen-nen.svg) bottom/100% 100% no-repeat,linear-gradient(transparent,#000 70%);mask-composite:intersect;
+  opacity:calc(.38*var(--bg-o))}
+[data-bg="nen-nen"] body::after{background:linear-gradient(var(--grid) 1px,transparent 1px) 0 0/100% 48px}
+
+/* 6. Sài Gòn về đêm (ảnh có sẵn trong dự án) */
+[data-bg="sai-gon"] body::before{
+  bottom:auto;height:min(62vh,560px);
+  background:url(saigon.webp) center 35%/cover no-repeat;
+  filter:saturate(1.15) brightness(.85) contrast(1.05);opacity:calc(.85*var(--bg-o))}
+[data-bg="sai-gon"] body::after{bottom:auto;height:min(62vh,560px);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 20%,transparent),color-mix(in srgb,var(--bg) 55%,transparent) 55%,var(--bg) 98%),
+    linear-gradient(90deg,var(--bg) 0,transparent 30%,transparent 70%,color-mix(in srgb,var(--bg) 60%,transparent))}
+[data-bg="sai-gon"] .hero .h1{text-shadow:0 2px 18px rgba(0,0,0,.6)}
+[data-theme="light"][data-bg="sai-gon"] .hero .h1{text-shadow:none}
+[data-theme="light"][data-bg="sai-gon"] body::before{filter:grayscale(.6) brightness(1.15) contrast(.9);opacity:.35}
+
+/* 7. Trơn */
+[data-bg="tron"] body::before{display:none}
+
+/* Panel hơi trong khi nền có hình */
+[data-bg="cuc-quang"] .panel,[data-bg="dong-chay"] .panel,[data-bg="do-sau"] .panel,[data-bg="nen-nen"] .panel,[data-bg="sai-gon"] .panel{
+  background:color-mix(in srgb,var(--panel) 70%,transparent);backdrop-filter:blur(12px) saturate(1.2)}
+[data-bg="sai-gon"] .tape{background:color-mix(in srgb,var(--panel) 55%,transparent);backdrop-filter:blur(8px)}
+
+/* Hộp chọn giao diện */
+.appearance{display:grid;gap:16px}
+.bg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.bg-opt{all:unset;box-sizing:border-box;cursor:pointer;border:1px solid var(--line-2);border-radius:10px;overflow:hidden;background:var(--panel-2);display:grid}
+.bg-opt:focus-visible{outline:2px solid var(--accent)}
+.bg-opt[aria-checked="true"]{border-color:var(--accent);box-shadow:var(--glow)}
+.bg-opt .pv{height:78px;position:relative;overflow:hidden;background:var(--bg)}
+.bg-opt .pv i{position:absolute;inset:0}
+.bg-opt b{font-size:12.5px;font-weight:600;padding:8px 10px 0}
+.bg-opt small{font-size:11px;color:var(--text-3);padding:0 10px 9px}
+.pv-luoi i{background:radial-gradient(160px 70px at 85% 0,color-mix(in srgb,var(--accent) 22%,transparent),transparent),linear-gradient(var(--grid) 1px,transparent 1px) 0 0/100% 8px,linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/8px 100%}
+.pv-cuc-quang i{filter:blur(10px);background:radial-gradient(45% 50% at 20% 15%,color-mix(in srgb,var(--accent) 45%,transparent),transparent),radial-gradient(40% 50% at 85% 10%,rgba(139,92,246,.45),transparent),radial-gradient(50% 45% at 70% 100%,color-mix(in srgb,var(--up) 35%,transparent),transparent)}
+.pv-dong-chay i{background:linear-gradient(115deg,var(--accent),rgba(139,92,246,.9),var(--up));-webkit-mask:url(nen/dong-chay.svg) center/cover;mask:url(nen/dong-chay.svg) center/cover;opacity:.55}
+.pv-do-sau i{background:linear-gradient(90deg,var(--up),var(--accent),var(--down));-webkit-mask:url(nen/do-sau.svg) bottom/cover;mask:url(nen/do-sau.svg) bottom/cover;opacity:.6}
+.pv-nen-nen i{background:linear-gradient(90deg,var(--up),var(--accent),var(--down));-webkit-mask:url(nen/nen-nen.svg) bottom/100% 100%;mask:url(nen/nen-nen.svg) bottom/100% 100%;opacity:.45}
+.pv-sai-gon i{background:linear-gradient(transparent 40%,var(--bg)),url(saigon.webp) center/cover;filter:brightness(.8)}
+.pv-tron i{background:var(--bg)}
+@media (prefers-reduced-motion:reduce){[data-bg] body::before{animation:none}}

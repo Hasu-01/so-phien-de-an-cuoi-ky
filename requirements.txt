@@ -1,0 +1,4 @@
+# Bộ thu realtime và tải nến (realtime/)
+ssi-sdk==3.3.2
+# Web phân tích (so-phien-web/) chỉ dùng thư viện chuẩn Python 3.10+.
+# Tùy chọn, để chạy kiểm thử trình duyệt: playwright
